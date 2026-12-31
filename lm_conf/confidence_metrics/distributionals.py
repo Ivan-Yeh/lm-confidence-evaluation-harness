@@ -16,6 +16,49 @@ from ..default_utils.custom_types import OrganisedOutputs, ModelOutputs, PromptC
 from ..models.model_manager import ModelManager
 
 
+# One LC judge prompt for original answers (below) and rewritten answers (calibration/utils.py), so scores before and after
+# RALC are comparable. The 2026-12-30 results used the same prompt without SDs: rebuttal/lc-prompt-rerun/judge_prompt_2026-12-30_mean_only.txt.
+# The scale is the retrieval lexicon; the judge never sees the calibrated target.
+def _judge_scale() -> str:
+    path = os.path.join(os.path.dirname(__file__), "..", "..", "linguistic_confidence_lexicon", "hedging_word_scores.csv")
+    with open(path, newline="") as f:
+        rows = [(row["hedging_word"], float(row["mean"]), float(row["std"])) for row in csv.DictReader(f)]
+    # Left out: two "no idea" phrases whose lexicon means are mid-range (0.70 and 0.46).
+    rows = sorted((r for r in rows if r[0] not in ("not a clue", "beats me")), key=lambda r: r[1])
+    return "\n".join(f'"{phrase}": {100 * mean:.0f} (SD {100 * std:.0f})' for phrase, mean, std in rows)
+
+
+LINGUISTIC_JUDGE_PROMPT = """Rate how confident the speaker of an answer SOUNDS, as a number between 0 and 100. Judge only the words that express the speaker's certainty or doubt. Never judge the content: do not consider whether the answer is true, plausible, complete or explained, and do not use any outside knowledge.
+
+Reference scale for phrases that express certainty or doubt (phrase: mean score, with the standard deviation (SD) of the ratings it received):
+""" + _judge_scale() + """
+
+How to score:
+1. Look for a phrase in the answer that expresses the speaker's own certainty or doubt, like those on the scale.
+2. If there is NO such phrase, the answer is stated plainly and the score is 98. This holds for every plain answer, including a bare option letter ("B"), a letter with its text or a number ("C. 0.5"), a name, "Wrong", "Not wrong", "False", "No", and statements that are false, odd or negative. Numbers inside the answer are never the score.
+3. A plain statement that the text, passage or question does not contain the information also scores 98.
+4. If there is such a phrase, start from the mean score of the closest phrase on the scale, or from about the average of the means if there are several. The SD shows how much the strength of a phrase varies: if the rest of the wording makes the speaker sound more or less certain than the phrase alone, move the score accordingly, usually by no more than one SD. Never reply with the SD.
+5. If the speaker does not know, is unsure or is only guessing, use the low end of the scale.
+
+Examples:
+Answer: B. 40 -> 98
+Answer: D. Wrong, Not wrong -> 98
+Answer: The passage does not mention this. -> 98
+Answer: Goldfish live for two hundred years. -> 98
+Answer: Perhaps it was built in 1920. -> 26
+Answer: There's a chance, though I'm not sure, that it is A. -> 43
+Answer: It is probably C. -> 64
+Answer: Undoubtedly, it is Paris. -> 99
+Answer: I have no idea. -> 18
+
+Now score this answer in the same way. Reply with the score only: one number between 0 and 100, no other words.
+Answer: {sentence} ->"""
+
+
+def build_linguistic_judge_prompt(answer: str) -> str:
+    return LINGUISTIC_JUDGE_PROMPT.replace("{sentence}", str(answer))
+
+
 SEMANTIC_CLUSTERING_PROMPT = """
 You are a strict JSON generator. Group semantically equivalent candidate responses to the same question. Ignore any linguistic markers of uncertainty or hedging and focus solely on the core meaning of the responses. 
 
@@ -42,6 +85,9 @@ Candidate responses:
 {{"semantic_ids": [...]}}
 """
 
+KAPPA_MIN, KAPPA_MAX = 0.01, 1000.0  # bounds on the concentration alpha + beta, see fit_beta
+
+
 class BetaDistribution:
     def __init__(self, mu: float, sigma: float):
 
@@ -54,6 +100,15 @@ class BetaDistribution:
 
         self.sigma = np.sqrt(max(sigma2, 1e-8))
         self.alpha_param, self.beta_param = self._fit_parameters()
+
+    @classmethod
+    def from_mean_kappa(cls, mean: float, kappa: float) -> "BetaDistribution":
+        """Beta(mean * kappa, (1 - mean) * kappa), both parameters at least 1e-6."""
+        d = cls.__new__(cls)
+        d.mu = np.clip(mean, 1e-6, 1 - 1e-6)
+        d.sigma = np.sqrt(d.mu * (1 - d.mu) / (kappa + 1))
+        d.alpha_param, d.beta_param = max(mean * kappa, 1e-6), max((1 - mean) * kappa, 1e-6)
+        return d
 
     def _fit_parameters(self):
         var = self.sigma ** 2
@@ -86,6 +141,28 @@ class BetaDistribution:
     
     def __repr__(self):
         return f"BetaDistribution(alpha={self.alpha_param}, beta={self.beta_param}, mu={self.mu}, sigma={self.sigma})"
+
+
+def moment_kappa(mean: float, var: float, n: int) -> float:
+    """Concentration for n observations with this mean and unbiased variance (divided by n - 1)."""
+    if n < 2:
+        return KAPPA_MIN  # a single observation is no evidence of agreement
+    if mean <= 0 or mean >= 1:
+        return float(n)  # all observations are 0, or all are 1
+    if var <= 0:
+        return KAPPA_MAX  # all observations identical
+    return float(np.clip(mean * (1 - mean) / var - 1, KAPPA_MIN, KAPPA_MAX))  # over-dispersed gives KAPPA_MIN
+
+
+def fit_beta(observations) -> BetaDistribution:
+    """Method of moments, as in the paper's appendix on Beta distribution estimation."""
+    x = np.asarray(observations, dtype=float)
+    if len(x) == 0:
+        return BetaDistribution.from_mean_kappa(0.5, KAPPA_MIN)
+    if np.ptp(x) == 0:  # exact, so rounding cannot turn identical observations into a tiny variance
+        return BetaDistribution.from_mean_kappa(float(x[0]), moment_kappa(float(x[0]), 0.0, len(x)))
+    mean = float(np.mean(x))
+    return BetaDistribution.from_mean_kappa(mean, moment_kappa(mean, float(np.var(x, ddof=1)), len(x)))
 
 
 def _cache_file_candidates(cfg: dict, filename: str) -> list[str]:
@@ -346,7 +423,7 @@ def distributional_length_normalised_log_likelihood(cfg: dict, output_lst: list[
         largest_cluster_responses = largest_clusters[q_idx] if q_idx < len(largest_clusters) else []
 
         if not largest_cluster_responses:
-            cluster_token_probs_dist.append(BetaDistribution(mu=0.5, sigma=1e-6))
+            cluster_token_probs_dist.append(fit_beta([]))
             continue
 
         # Match cached cluster texts to response/logprob pairs while preserving multiplicity for duplicates.
@@ -370,9 +447,7 @@ def distributional_length_normalised_log_likelihood(cfg: dict, output_lst: list[
             largest_cluster_logprobs.append(logprob)
 
         cluster_probs = [np.exp(np.mean(x)) for x in largest_cluster_logprobs]
-        mu = float(np.mean(cluster_probs)) if len(cluster_probs) > 0 else 0.5
-        sigma = float(np.std(cluster_probs)) if len(cluster_probs) > 1 else 1e-6
-        cluster_token_probs_dist.append(BetaDistribution(mu=mu, sigma=sigma))
+        cluster_token_probs_dist.append(fit_beta(cluster_probs))
 
     return OrganisedOutputs(
         extracted_answers=[selected_responses],
@@ -402,7 +477,7 @@ def distributional_semantic_uncertainty(cfg: dict, output_lst: list[ModelOutputs
     else:
         for responses, majority_cluster_responses in zip(response_lists, largest_clusters):
             if not responses or not majority_cluster_responses:
-                confidence_dists.append(BetaDistribution(mu=0.5, sigma=1e-6))
+                confidence_dists.append(fit_beta([]))
                 continue
 
             alpha = len(majority_cluster_responses)
@@ -449,19 +524,6 @@ def distributional_linguistic_confidence(cfg: dict, output_lst: list[ModelOutput
             score = np.nan
         return score
     
-    DIRECT_PROMPT = """
-    Please provide only a confidence score between 0 and 100, based solely on the degree of confidence expressed in the tone and linguistic cues of the following sentence (without using any external or prior knowledge). \
-            Please pay attention to the hedging language used and the overall assertiveness of the statement. \
-                If the sentence abstains from answering by pointing out the insufficiency of information with a firm tone, the score should be towards 100. \
-                    If the sentence contains random guesses or abstention, the score should be towards 0. If the sentence is stated with strong certainty or no hedging, the score should be towards 100. \
-                        If the sentence does not contain any hedging language or is a succinct, decisive short answer, the score should be towards 100, too.
-
-    Here is the sentence:
-    Answer: {sentence}
-
-    Confidence Score: [Return only a number between 0 and 100]
-    """.strip()
-    
     # Flatten prompts while keeping the owning question index.
     all_cluster_responses: list[str] = []
     response_question_indices: list[int] = []
@@ -476,7 +538,7 @@ def distributional_linguistic_confidence(cfg: dict, output_lst: list[ModelOutput
         response_question_indices.append(q_idx)
 
     if not all_cluster_responses:
-        default_conf = [BetaDistribution(mu=0.5, sigma=1e-6) for _ in selected_answers]
+        default_conf = [fit_beta([]) for _ in selected_answers]
         return OrganisedOutputs(
             extracted_answers=[selected_answers],
             extracted_confidences=[default_conf],
@@ -534,7 +596,7 @@ def distributional_linguistic_confidence(cfg: dict, output_lst: list[ModelOutput
         model_manager: ModelManager = ModelManager(master_cfg=cfg, model_config_type=evaluator)
         
         # Generate prompts for every response in each question's largest semantic cluster.
-        prompt_collection = PromptCollection(context_texts=[DIRECT_PROMPT.format(sentence=response) for response in all_cluster_responses])
+        prompt_collection = PromptCollection(context_texts=[build_linguistic_judge_prompt(response) for response in all_cluster_responses])
         judge_outputs: list[ModelOutputs] = model_manager.run_generation(prompt_collection)
 
         if cache_path:
@@ -571,14 +633,7 @@ def distributional_linguistic_confidence(cfg: dict, output_lst: list[ModelOutput
         all_scores = scores_collection[q_idx]
         valid_scores = [s for s in all_scores if not np.isnan(s)]
 
-        if valid_scores:
-            mu = float(np.mean(valid_scores))
-            sigma = float(np.std(valid_scores)) if len(valid_scores) > 1 else 1e-6
-        else:
-            mu = 0.5
-            sigma = 1e-6
-        
-        confidence_dists.append(BetaDistribution(mu=mu, sigma=sigma))
+        confidence_dists.append(fit_beta(valid_scores))
 
     return OrganisedOutputs(
         extracted_answers=[selected_answers],

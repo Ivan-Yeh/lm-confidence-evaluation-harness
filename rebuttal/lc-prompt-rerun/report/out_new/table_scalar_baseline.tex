@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{Standard ECE (10 equal-width bins on mean confidence; lower is better) of the original responses, a scalar baseline (hedges retrieved by mean only, one scalar confidence per response), RALC and Direct Beta-Guided rewriting, in-domain, on the same test questions. Each model's value is its mean over five runs; $\pm$ is the bootstrap standard error of the five-model average. Bold marks the lowest value in each row.}
+\label{tab:scalar-baseline}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Dataset} & \textbf{Signal} & Original & Scalar Baseline & Beta-Guided & RALC \\
+\midrule
+\multirow{3}{*}{MMLU} & Linguistic Confidence & \multirow{3}{*}{0.225$\pm$0.043} & \textbf{0.051}$\pm$0.009 & 0.104$\pm$0.006 & 0.055$\pm$0.009 \\
+ & Token Probability &  & \textbf{0.042}$\pm$0.008 & 0.103$\pm$0.008 & 0.047$\pm$0.008 \\
+ & Semantic Uncertainty &  & \textbf{0.040}$\pm$0.006 & 0.082$\pm$0.011 & 0.040$\pm$0.010 \\
+\midrule
+\multirow{3}{*}{SQuAD~2.0} & Linguistic Confidence & \multirow{3}{*}{0.364$\pm$0.038} & \textbf{0.071}$\pm$0.009 & 0.157$\pm$0.018 & 0.084$\pm$0.016 \\
+ & Token Probability &  & \textbf{0.064}$\pm$0.013 & 0.154$\pm$0.022 & 0.067$\pm$0.013 \\
+ & Semantic Uncertainty &  & 0.073$\pm$0.016 & 0.154$\pm$0.023 & \textbf{0.070}$\pm$0.014 \\
+\midrule
+\multirow{3}{*}{TruthfulQA} & Linguistic Confidence & \multirow{3}{*}{0.410$\pm$0.034} & \textbf{0.093}$\pm$0.015 & 0.221$\pm$0.026 & 0.102$\pm$0.011 \\
+ & Token Probability &  & \textbf{0.094}$\pm$0.011 & 0.220$\pm$0.028 & 0.111$\pm$0.013 \\
+ & Semantic Uncertainty &  & \textbf{0.101}$\pm$0.012 & 0.223$\pm$0.029 & 0.105$\pm$0.011 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

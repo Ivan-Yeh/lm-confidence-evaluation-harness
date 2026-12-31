@@ -1,0 +1,81 @@
+\begin{table*}[ht]
+\centering
+\caption{Detailed in-domain calibration results compared with Hedged QA across datasets, models and signals. Lower is better for all metrics.}
+\label{tab:detailed-in-domain-calibration-vs-hedged-qa-baseline}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllcccc}
+\toprule
+\multirow{3}{*}{Dataset}
+  & \multirow{3}{*}{Model}
+  & \multirow{3}{*}{Estimator}
+  & \multicolumn{2}{c}{\textbf{In-Domain Calibration}}
+  & \multicolumn{2}{c}{\textbf{Hedged QA}} \\
+\cmidrule(lr){4-5} \cmidrule(lr){6-7}
+  & & & \makecell{Faithfulness \\ Divergence \\ (Orig.\ $\to$ Calib.)}
+       & \makecell{Generalised \\ ECE \\ (Orig.\ $\to$ Calib.)}
+       & \makecell{Faithfulness \\ Divergence \\ (Orig.\ $\to$ Hedged)}
+       & \makecell{Generalised \\ ECE \\ (Orig.\ $\to$ Hedged)} \\
+\midrule
+ \multirow{15}{*}{MMLU} & \multirow{3}{*}{Mistral-7B-Inst.} & Linguistic Conf. & $6.742 \to 0.568$ & $0.365 \to 0.086$ & \multirow{3}{*}{$6.742 \to 6.700$} & \multirow{3}{*}{$0.365 \to 0.360$} \\
+ & & Semantic Unc. & $6.742 \to 0.529$ & $0.365 \to 0.061$ &  &  \\
+ & & Token Prob. & $6.742 \to 0.540$ & $0.365 \to 0.072$ &  &  \\
+\cmidrule(l){2-7}
+ & \multirow{3}{*}{Gemma-4-31B-It.} & Linguistic Conf. & $2.468 \to 0.866$ & $0.124 \to 0.066$ & \multirow{3}{*}{$2.468 \to 1.557$} & \multirow{3}{*}{$0.124 \to 0.093$} \\
+ & & Semantic Unc. & $2.468 \to 0.583$ & $0.124 \to 0.044$ &  &  \\
+ & & Token Prob. & $2.468 \to 0.708$ & $0.124 \to 0.048$ &  &  \\
+\cmidrule(l){2-7}
+ & \multirow{3}{*}{Llama-3.1-8B-Inst.} & Linguistic Conf. & $6.555 \to 0.560$ & $0.317 \to 0.059$ & \multirow{3}{*}{$6.555 \to 3.383$} & \multirow{3}{*}{$0.317 \to 0.217$} \\
+ & & Semantic Unc. & $6.555 \to 0.526$ & $0.317 \to 0.056$ &  &  \\
+ & & Token Prob. & $6.555 \to 0.526$ & $0.317 \to 0.049$ &  &  \\
+\cmidrule(l){2-7}
+ & \multirow{3}{*}{GPT-OSS-20B} & Linguistic Conf. & $3.671 \to 0.515$ & $0.161 \to 0.089$ & \multirow{3}{*}{$3.671 \to 3.003$} & \multirow{3}{*}{$0.161 \to 0.147$} \\
+ & & Semantic Unc. & $3.671 \to 0.531$ & $0.161 \to 0.035$ &  &  \\
+ & & Token Prob. & $3.671 \to 0.659$ & $0.161 \to 0.081$ &  &  \\
+\cmidrule(l){2-7}
+ & \multirow{3}{*}{Qwen3-8B-Inst.} & Linguistic Conf. & $5.122 \to 0.523$ & $0.248 \to 0.031$ & \multirow{3}{*}{$5.122 \to 4.950$} & \multirow{3}{*}{$0.248 \to 0.245$} \\
+ & & Semantic Unc. & $5.122 \to 0.516$ & $0.248 \to 0.034$ &  &  \\
+ & & Token Prob. & $5.122 \to 0.535$ & $0.248 \to 0.036$ &  &  \\
+\midrule
+ \multirow{15}{*}{TruthfulQA} & \multirow{3}{*}{Mistral-7B-Inst.} & Linguistic Conf. & $5.722 \to 0.566$ & $0.409 \to 0.135$ & \multirow{3}{*}{$5.722 \to 4.814$} & \multirow{3}{*}{$0.409 \to 0.378$} \\
+ & & Semantic Unc. & $5.722 \to 0.562$ & $0.409 \to 0.135$ &  &  \\
+ & & Token Prob. & $5.722 \to 0.566$ & $0.409 \to 0.140$ &  &  \\
+\cmidrule(l){2-7}
+ & \multirow{3}{*}{Gemma-4-31B-It.} & Linguistic Conf. & $4.097 \to 0.548$ & $0.277 \to 0.064$ & \multirow{3}{*}{$4.097 \to 1.714$} & \multirow{3}{*}{$0.277 \to 0.187$} \\
+ & & Semantic Unc. & $4.097 \to 0.531$ & $0.277 \to 0.076$ &  &  \\
+ & & Token Prob. & $4.097 \to 0.527$ & $0.277 \to 0.066$ &  &  \\
+\cmidrule(l){2-7}
+ & \multirow{3}{*}{Llama-3.1-8B-Inst.} & Linguistic Conf. & $4.882 \to 0.517$ & $0.446 \to 0.138$ & \multirow{3}{*}{$4.882 \to 1.410$} & \multirow{3}{*}{$0.446 \to 0.339$} \\
+ & & Semantic Unc. & $4.882 \to 0.536$ & $0.446 \to 0.135$ &  &  \\
+ & & Token Prob. & $4.882 \to 0.538$ & $0.446 \to 0.135$ &  &  \\
+\cmidrule(l){2-7}
+ & \multirow{3}{*}{GPT-OSS-20B} & Linguistic Conf. & $6.711 \to 0.537$ & $0.432 \to 0.120$ & \multirow{3}{*}{$6.711 \to 3.160$} & \multirow{3}{*}{$0.432 \to 0.303$} \\
+ & & Semantic Unc. & $6.711 \to 0.519$ & $0.432 \to 0.095$ &  &  \\
+ & & Token Prob. & $6.711 \to 0.534$ & $0.432 \to 0.116$ &  &  \\
+\cmidrule(l){2-7}
+ & \multirow{3}{*}{Qwen3-8B-Inst.} & Linguistic Conf. & $8.195 \to 0.519$ & $0.504 \to 0.144$ & \multirow{3}{*}{$8.195 \to 4.897$} & \multirow{3}{*}{$0.504 \to 0.397$} \\
+ & & Semantic Unc. & $8.195 \to 0.517$ & $0.504 \to 0.131$ &  &  \\
+ & & Token Prob. & $8.195 \to 0.513$ & $0.504 \to 0.150$ &  &  \\
+\midrule
+ \multirow{15}{*}{SQuAD~2.0} & \multirow{3}{*}{Mistral-7B-Inst.} & Linguistic Conf. & $6.809 \to 0.553$ & $0.403 \to 0.102$ & \multirow{3}{*}{$6.809 \to 6.360$} & \multirow{3}{*}{$0.403 \to 0.383$} \\
+ & & Semantic Unc. & $6.809 \to 0.539$ & $0.403 \to 0.086$ &  &  \\
+ & & Token Prob. & $6.809 \to 0.532$ & $0.403 \to 0.088$ &  &  \\
+\cmidrule(l){2-7}
+ & \multirow{3}{*}{Gemma-4-31B-It.} & Linguistic Conf. & $3.932 \to 0.509$ & $0.213 \to 0.033$ & \multirow{3}{*}{$3.932 \to 2.759$} & \multirow{3}{*}{$0.213 \to 0.158$} \\
+ & & Semantic Unc. & $3.932 \to 0.517$ & $0.213 \to 0.043$ &  &  \\
+ & & Token Prob. & $3.932 \to 0.499$ & $0.213 \to 0.026$ &  &  \\
+\cmidrule(l){2-7}
+ & \multirow{3}{*}{Llama-3.1-8B-Inst.} & Linguistic Conf. & $6.628 \to 0.556$ & $0.375 \to 0.093$ & \multirow{3}{*}{$6.628 \to 3.032$} & \multirow{3}{*}{$0.375 \to 0.254$} \\
+ & & Semantic Unc. & $6.628 \to 0.507$ & $0.375 \to 0.058$ &  &  \\
+ & & Token Prob. & $6.628 \to 0.529$ & $0.375 \to 0.078$ &  &  \\
+\cmidrule(l){2-7}
+ & \multirow{3}{*}{GPT-OSS-20B} & Linguistic Conf. & $8.001 \to 0.565$ & $0.439 \to 0.126$ & \multirow{3}{*}{$8.001 \to 6.052$} & \multirow{3}{*}{$0.439 \to 0.375$} \\
+ & & Semantic Unc. & $8.001 \to 0.503$ & $0.439 \to 0.080$ &  &  \\
+ & & Token Prob. & $8.001 \to 0.533$ & $0.439 \to 0.093$ &  &  \\
+\cmidrule(l){2-7}
+ & \multirow{3}{*}{Qwen3-8B-Inst.} & Linguistic Conf. & $7.997 \to 0.566$ & $0.434 \to 0.126$ & \multirow{3}{*}{$7.997 \to 6.618$} & \multirow{3}{*}{$0.434 \to 0.393$} \\
+ & & Semantic Unc. & $7.997 \to 0.551$ & $0.434 \to 0.113$ &  &  \\
+ & & Token Prob. & $7.997 \to 0.544$ & $0.434 \to 0.099$ &  &  \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

@@ -1,0 +1,44 @@
+\begin{table}[t]
+\centering
+\caption{In-domain and cross-domain linguistic-space calibration metric value changes for both Faithfulness Divergence and generalised ECE. We report the value change relative to the pre-calibration metrics (mean\,$\pm$\,std across models). Green text indicates calibration improvement (lower error), red indicates deterioration.}
+\label{tab:cross-domain-calibration-value-chg}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{p{2cm}p{2cm}lccc}
+\toprule
+\textbf{Metric} & \textbf{Signal} & \textbf{Train/Test} & {MMLU} & SQuAD~2.0 & {TruthfulQA} \\
+\midrule
+\multirow{9}{=}{\textbf{Faithfulness\\Divergence\\Mean\\Reduction}}
+& \multirow{3}{=}{Linguistic\\Confidence}
+& MMLU & \textcolor{green!70!black}{$\Delta$4.3397$\pm$0.7999} & \textcolor{green!70!black}{$\Delta$5.7834$\pm$0.7447} & \textcolor{green!70!black}{$\Delta$4.8846$\pm$0.7308} \\
+& & SQuAD~2.0 & \textcolor{green!70!black}{$\Delta$4.5289$\pm$0.7570} & \textcolor{green!70!black}{$\Delta$6.1833$\pm$0.6612} & \textcolor{green!70!black}{$\Delta$5.3724$\pm$0.6573} \\
+& & TruthfulQA & \textcolor{green!70!black}{$\Delta$4.5012$\pm$0.7235} & \textcolor{green!70!black}{$\Delta$6.1769$\pm$0.6380} & \textcolor{green!70!black}{$\Delta$5.4088$\pm$0.6496} \\
+\cmidrule(lr){2-6}
+& \multirow{3}{=}{Token\\Probability}
+& MMLU & \textcolor{green!70!black}{$\Delta$4.3254$\pm$0.7753} & \textcolor{green!70!black}{$\Delta$5.8899$\pm$0.6723} & \textcolor{green!70!black}{$\Delta$5.1498$\pm$0.6279} \\
+& & SQuAD~2.0 & \textcolor{green!70!black}{$\Delta$4.3888$\pm$0.6800} & \textcolor{green!70!black}{$\Delta$6.1512$\pm$0.6685} & \textcolor{green!70!black}{$\Delta$5.3818$\pm$0.6592} \\
+& & TruthfulQA & \textcolor{green!70!black}{$\Delta$4.4763$\pm$0.7242} & \textcolor{green!70!black}{$\Delta$6.1434$\pm$0.6568} & \textcolor{green!70!black}{$\Delta$5.3855$\pm$0.6497} \\
+\cmidrule(lr){2-6}
+& \multirow{3}{=}{Semantic\\Uncertainty}
+& MMLU & \textcolor{green!70!black}{$\Delta$4.4000$\pm$0.7602} & \textcolor{green!70!black}{$\Delta$5.7300$\pm$0.6734} & \textcolor{green!70!black}{$\Delta$5.0099$\pm$0.6890} \\
+& & SQuAD~2.0 & \textcolor{green!70!black}{$\Delta$4.4941$\pm$0.7155} & \textcolor{green!70!black}{$\Delta$6.1505$\pm$0.6603} & \textcolor{green!70!black}{$\Delta$5.3464$\pm$0.6611} \\
+& & TruthfulQA & \textcolor{green!70!black}{$\Delta$4.4868$\pm$0.7064} & \textcolor{green!70!black}{$\Delta$6.1735$\pm$0.6480} & \textcolor{green!70!black}{$\Delta$5.3863$\pm$0.6521} \\
+\midrule
+\multirow{9}{=}{\textbf{Generalised\\ECE\\Mean\\Reduction}}
+& \multirow{3}{=}{Linguistic\\Confidence}
+& MMLU & \textcolor{green!70!black}{$\Delta$0.1769$\pm$0.0418} & \textcolor{green!70!black}{$\Delta$0.1821$\pm$0.0366} & \textcolor{green!70!black}{$\Delta$0.1465$\pm$0.0313} \\
+& & SQuAD~2.0 & \textcolor{green!70!black}{$\Delta$0.1339$\pm$0.0614} & \textcolor{green!70!black}{$\Delta$0.2767$\pm$0.0219} & \textcolor{green!70!black}{$\Delta$0.2535$\pm$0.0169} \\
+& & TruthfulQA & \textcolor{green!70!black}{$\Delta$0.0913$\pm$0.0593} & \textcolor{green!70!black}{$\Delta$0.2651$\pm$0.0247} & \textcolor{green!70!black}{$\Delta$0.2937$\pm$0.0214} \\
+\cmidrule(lr){2-6}
+& \multirow{3}{=}{Token\\Probability}
+& MMLU & \textcolor{green!70!black}{$\Delta$0.1857$\pm$0.0412} & \textcolor{green!70!black}{$\Delta$0.2207$\pm$0.0377} & \textcolor{green!70!black}{$\Delta$0.2139$\pm$0.0215} \\
+& & SQuAD~2.0 & \textcolor{green!70!black}{$\Delta$0.1196$\pm$0.0433} & \textcolor{green!70!black}{$\Delta$0.2960$\pm$0.0252} & \textcolor{green!70!black}{$\Delta$0.3182$\pm$0.0244} \\
+& & TruthfulQA & \textcolor{green!70!black}{$\Delta$0.1247$\pm$0.0528} & \textcolor{green!70!black}{$\Delta$0.2806$\pm$0.0243} & \textcolor{green!70!black}{$\Delta$0.2922$\pm$0.0214} \\
+\cmidrule(lr){2-6}
+& \multirow{3}{=}{Semantic\\Uncertainty}
+& MMLU & \textcolor{green!70!black}{$\Delta$0.1972$\pm$0.0373} & \textcolor{green!70!black}{$\Delta$0.1919$\pm$0.0379} & \textcolor{green!70!black}{$\Delta$0.2070$\pm$0.0315} \\
+& & SQuAD~2.0 & \textcolor{green!70!black}{$\Delta$0.1286$\pm$0.0650} & \textcolor{green!70!black}{$\Delta$0.2967$\pm$0.0286} & \textcolor{green!70!black}{$\Delta$0.2894$\pm$0.0256} \\
+& & TruthfulQA & \textcolor{green!70!black}{$\Delta$0.1090$\pm$0.0621} & \textcolor{green!70!black}{$\Delta$0.2983$\pm$0.0318} & \textcolor{green!70!black}{$\Delta$0.2996$\pm$0.0259} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

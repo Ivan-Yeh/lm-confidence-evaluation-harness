@@ -9,7 +9,7 @@ import gc
 from scipy.optimize import minimize, minimize_scalar
 from scipy.special import betaln, digamma, betainc, expit
 from linguistic_confidence_lexicon.linguistic_calibrator import find_closest_hedging_words
-from lm_conf.confidence_metrics.distributionals import BetaDistribution
+from lm_conf.confidence_metrics.distributionals import BetaDistribution, build_linguistic_judge_prompt, fit_beta
 from lm_conf.default_utils.custom_types import OrganisedOutputs, PromptCollection
 from lm_conf.models.model_manager import ModelManager
 from lm_conf.post_processing.metrics import faithfulness_divergence, generalised_ece
@@ -47,23 +47,6 @@ human_annotated_cues["mean"] *= 100.0
 human_annotated_cues["std"] *= 100.0
 human_annotated_cues = human_annotated_cues.sort_values("mean").round(2).to_dict(orient="records")
 _HUMAN_CUE_MEANS = np.array([row["mean"] for row in human_annotated_cues], dtype=float)
-
-LINGUISTIC_EVALUATOR_PROMPT = """
-Please provide only a confidence score between 0 and 100, based solely on the degree of confidence expressed in the tone and linguistic cues of the following sentence, without using any external or prior knowledge to assess the knowledge conveyed by the sentence. 
-Please pay attention to the hedging language used and the overall assertiveness of the statement. 
-If the sentence abstains from answering by pointing out the insufficiency of information with a firm tone, the score should be towards 100. 
-If the sentence contains random guesses or abstention, the score should be towards 0. If the sentence is stated with strong certainty or no hedging, the score should be towards 100. 
-If the sentence does not contain any hedging language or is a succinct, decisive short answer, the score should be towards 100, too.
-
-To align with human perception, here are some human-annotated linguistic cues with perceived confidence profiles (mean and standard deviation) for your reference: 
-{human_annotated_cues}
-
-Here is the sentence:
-{sentence}
-
-Confidence Score: [Return only a number between 0 and 100 without any additional text or explanation]
-""".strip()
-
 
 def obtain_hedging_words(conf: BetaDistribution, top_k=5) -> list[tuple[str, BetaDistribution]] | None:
     """Return top-k hedging words paired with their lexicon BetaDistribution profiles."""
@@ -1224,13 +1207,7 @@ def estimate_linguistic_confidence(
         try:
             all_scores   = scores_collection[text_idx]
             valid_scores = [s for s in all_scores if not np.isnan(s)]
-            if valid_scores:
-                mu    = float(np.mean(valid_scores))
-                sigma = float(np.std(valid_scores)) if len(valid_scores) > 1 else 1e-6
-            else:
-                mu    = 0.5
-                sigma = 1e-6
-            confidence_dists.append(BetaDistribution(mu=mu, sigma=sigma))
+            confidence_dists.append(fit_beta(valid_scores))
         except Exception as e:
             print(f"Error processing text index {text_idx}: {e}")
             confidence_dists.append(None)
@@ -1248,33 +1225,5 @@ def build_linguistic_evaluator_prompts(
             f"responses and target_means length mismatch: {len(responses)} vs {len(target_means)}"
         )
 
-    def _normalize_mean(value: float | BetaDistribution | None) -> float:
-        if value is None:
-            return 50.0
-        if isinstance(value, BetaDistribution):
-            mean_val = float(value.mu)
-        else:
-            try:
-                mean_val = float(value)
-            except (TypeError, ValueError):
-                return 50.0
-        if not np.isfinite(mean_val):
-            return 50.0
-        return mean_val * 100.0 if mean_val <= 1.0 else mean_val
-
-    def _select_human_cues(target_mean: float) -> list[dict]:
-        diffs = np.abs(_HUMAN_CUE_MEANS - target_mean)
-        idx = np.argsort(diffs)[:top_k]
-        return [human_annotated_cues[i] for i in idx]
-
-    prompts = []
-    for response, mean_val in zip(responses, target_means):
-        normalized = _normalize_mean(mean_val)
-        cues = _select_human_cues(normalized)
-        prompts.append(
-            LINGUISTIC_EVALUATOR_PROMPT.format(
-                sentence=response,
-                human_annotated_cues=cues,
-            )
-        )
-    return prompts
+    # Same prompt as for the original answers; target_means and top_k are kept for callers but not shown to the judge.
+    return [build_linguistic_judge_prompt(response) for response in responses]

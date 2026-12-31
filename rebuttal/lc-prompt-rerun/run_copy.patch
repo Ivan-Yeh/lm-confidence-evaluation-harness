@@ -1,0 +1,46 @@
+--- a/lm_conf/__main__.py
++++ b/lm_conf/__main__.py
+@@ -102,7 +102,7 @@
+     dataset_name, task_name, cfg = get_task_yaml()
+     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+     if os.path.exists("/hdd"):
+-        path = f"/hdd/ivny/results/{dataset_name}/{task_name}/{cfg.qa_model.name}/{timestamp}"
++        path = f"/hdd/ivny/lc_prompt_v2/results/{dataset_name}/{task_name}/{cfg.qa_model.name}/{timestamp}"
+     else:
+         path = f"ivny/results/{dataset_name}/{task_name}/{cfg.qa_model.name}/{timestamp}"
+     os.makedirs(path, exist_ok=True)
+--- a/calibration/in_domain_calibration.py
++++ b/calibration/in_domain_calibration.py
+@@ -133,8 +133,8 @@
+     print("Breakpoint set to:", args.breakpoint)
+ 
+     if os.path.exists("/hdd"):
+-        print("Using /hdd/ivny as common directory for results.")
+-        common_dir = "/hdd/ivny"
++        print("Using /hdd/ivny/lc_prompt_v2 as common directory for results.")
++        common_dir = "/hdd/ivny/lc_prompt_v2"
+     else:
+         print("Using ivny as common directory for results.")
+         common_dir = "ivny"
+@@ -167,7 +167,7 @@
+     if args.shuffle_seed >= 0:  # same order for every model of a dataset; done before any row is dropped
+         df = df.sample(frac=1, random_state=args.shuffle_seed).reset_index(drop=True)
+ 
+-    df["original_response"] = df["original_response"].apply(lambda x: None if x == "" or x is None or (isinstance(x, str) and len(x.strip()) == 0) else x)
++    df["original_response"] = df["original_response"].apply(lambda x: " ." if x == "" or x is None or (isinstance(x, str) and len(x.strip()) == 0) else x)
+     df["accuracy"] = df["accuracy"].apply(lambda x: None if (x != 0 and x != 1) else x)  # keep 0/1, but convert NaN or None to NaN
+ 
+     df.dropna(inplace=True)
+--- a/calibration/cross_domain_calibration.py
++++ b/calibration/cross_domain_calibration.py
+@@ -74,8 +74,8 @@
+     print("Breakpoint set to:", args.breakpoint)
+ 
+     if os.path.exists("/hdd"):
+-        print("Using /hdd/ivny as common directory for results.")
+-        common_dir = "/hdd/ivny"
++        print("Using /hdd/ivny/lc_prompt_v2 as common directory for results.")
++        common_dir = "/hdd/ivny/lc_prompt_v2"
+     else:
+         print("Using ivny as common directory for results.")
+         common_dir = "ivny"

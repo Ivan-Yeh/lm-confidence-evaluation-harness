@@ -22,12 +22,13 @@ argparser.add_argument("--dataset", type=str, required=True, help="Dataset name"
 argparser.add_argument("--model", type=str, required=True, help="Path to token probability cache as underlying signal.")
 argparser.add_argument("--breakpoint", type=str, choices=["hedge", "eval", "metrics"], help="Whether to set a breakpoint after loading results for debugging.")
 argparser.add_argument("--prompt_type", type=str, choices=["direct_qa", "hedged_qa"], default="direct_qa", help="Type of prompts to use.")
+argparser.add_argument("--shuffle_seed", type=int, default=42, help="Seed for shuffling the questions before the 30/70 split; -1 keeps dataset order.")
 argparser.add_argument("--top_k", type=int, default=5, help="Top-k hedging words to retrieve.")
 argparser.add_argument("--re_estimate_lc", type=bool, default=False, help="Whether to re-estimate the original linguistic confidence.")
 
 BETA_GUIDED_PROMPT = """
-Given an original response and a Beta distribtution, rewrite the response to appropriately reflect the confidence level indicated by the given Beta distribution by using hedging language. 
-You must preserve the original meaning of the response, as we are only adjusting the tone to match the confidence level suggested by the hedging words. Ensure the new response sounds natural and fluent. 
+Given an original response and a Beta distribution, rewrite the response to appropriately reflect the confidence level indicated by the given Beta distribution by using hedging language. 
+You must preserve the original meaning of the response, as we are only adjusting the tone to match the confidence level suggested by the confidence profile. Ensure the new response sounds natural and fluent. 
 
 Original response: ```My answer to the question is: "{response}"```
 Target Beta distribution: ```Beta(alpha={alpha:.2f}, beta={beta:.2f})```
@@ -161,6 +162,10 @@ if __name__ == "__main__":
         "original_tp": tp_signal_cache.extracted_confidences[0],
         "original_su": su_signal_cache.extracted_confidences[0],
     })
+
+    df["question_index"] = np.arange(len(df))
+    if args.shuffle_seed >= 0:  # same order for every model of a dataset; done before any row is dropped
+        df = df.sample(frac=1, random_state=args.shuffle_seed).reset_index(drop=True)
 
     df["original_response"] = df["original_response"].apply(lambda x: None if x == "" or x is None or (isinstance(x, str) and len(x.strip()) == 0) else x)
     df["accuracy"] = df["accuracy"].apply(lambda x: None if (x != 0 and x != 1) else x)  # keep 0/1, but convert NaN or None to NaN

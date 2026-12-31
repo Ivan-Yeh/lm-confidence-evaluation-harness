@@ -1,0 +1,48 @@
+\begin{table}[t]
+\centering
+\caption{In-domain metrics over five independent runs (mean\,$\pm$\,std of the five-model average over runs). For Beta-Guided, every run rewrites the answers again and scores the new rewrites; for the other methods, every run scores the same responses again, so their std does not include variation from rewriting. The scalar baseline has no distribution, so only standard ECE and AUROC apply.}
+\label{tab:scoring-stability}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{lllccccc}
+\toprule
+\textbf{Dataset} & \textbf{Method} & \textbf{Signal} & Standard ECE & AUROC & Generalised ECE & Faithfulness Div. & dAUROC \\
+\midrule
+\multirow{11}{*}{MMLU} & Original & -- & 0.2254$\pm$0.0005 & 0.5165$\pm$0.0009 & 0.2512$\pm$0.0002 & 4.8512$\pm$0.0182 & 0.5086$\pm$0.0006 \\
+ & Hedged QA & -- & 0.1930$\pm$0.0007 & 0.5541$\pm$0.0010 & 0.2216$\pm$0.0001 & 3.8281$\pm$0.0177 & 0.5400$\pm$0.0004 \\
+ & RALC & Ling. Confidence & 0.0546$\pm$0.0005 & 0.4940$\pm$0.0014 & 0.0674$\pm$0.0002 & 0.6023$\pm$0.0019 & 0.4950$\pm$0.0004 \\
+ & RALC & Token Probability & 0.0465$\pm$0.0002 & 0.5699$\pm$0.0014 & 0.0590$\pm$0.0003 & 0.5898$\pm$0.0013 & 0.5532$\pm$0.0010 \\
+ & RALC & Sem. Uncertainty & 0.0403$\pm$0.0005 & 0.6366$\pm$0.0011 & 0.0472$\pm$0.0003 & 0.5330$\pm$0.0011 & 0.6153$\pm$0.0007 \\
+ & Beta-Guided & Ling. Confidence & 0.1036$\pm$0.0006 & 0.4992$\pm$0.0007 & 0.1177$\pm$0.0009 & 0.8980$\pm$0.0074 & 0.4992$\pm$0.0008 \\
+ & Beta-Guided & Token Probability & 0.1033$\pm$0.0012 & 0.5191$\pm$0.0034 & 0.1153$\pm$0.0013 & 0.8008$\pm$0.0084 & 0.5142$\pm$0.0026 \\
+ & Beta-Guided & Sem. Uncertainty & 0.0824$\pm$0.0006 & 0.5659$\pm$0.0046 & 0.0967$\pm$0.0010 & 0.6789$\pm$0.0062 & 0.5511$\pm$0.0037 \\
+ & Scalar & Ling. Confidence & 0.0506$\pm$0.0007 & 0.4979$\pm$0.0014 & -- & -- & -- \\
+ & Scalar & Token Probability & 0.0424$\pm$0.0013 & 0.5621$\pm$0.0011 & -- & -- & -- \\
+ & Scalar & Sem. Uncertainty & 0.0403$\pm$0.0011 & 0.6344$\pm$0.0007 & -- & -- & -- \\
+\midrule
+\multirow{11}{*}{SQuAD~2.0} & Original & -- & 0.3644$\pm$0.0002 & 0.5434$\pm$0.0007 & 0.3794$\pm$0.0002 & 6.5500$\pm$0.0099 & 0.5140$\pm$0.0006 \\
+ & Hedged QA & -- & 0.2989$\pm$0.0003 & 0.5605$\pm$0.0011 & 0.3211$\pm$0.0001 & 4.8560$\pm$0.0112 & 0.5335$\pm$0.0005 \\
+ & RALC & Ling. Confidence & 0.0836$\pm$0.0007 & 0.5096$\pm$0.0010 & 0.0975$\pm$0.0006 & 0.5483$\pm$0.0007 & 0.5076$\pm$0.0008 \\
+ & RALC & Token Probability & 0.0669$\pm$0.0005 & 0.5972$\pm$0.0007 & 0.0783$\pm$0.0002 & 0.5249$\pm$0.0006 & 0.5726$\pm$0.0004 \\
+ & RALC & Sem. Uncertainty & 0.0700$\pm$0.0003 & 0.6042$\pm$0.0015 & 0.0769$\pm$0.0004 & 0.5207$\pm$0.0007 & 0.5882$\pm$0.0008 \\
+ & Beta-Guided & Ling. Confidence & 0.1570$\pm$0.0011 & 0.4920$\pm$0.0029 & 0.1720$\pm$0.0007 & 0.7843$\pm$0.0033 & 0.4964$\pm$0.0021 \\
+ & Beta-Guided & Token Probability & 0.1543$\pm$0.0008 & 0.5246$\pm$0.0029 & 0.1685$\pm$0.0004 & 0.7431$\pm$0.0045 & 0.5191$\pm$0.0016 \\
+ & Beta-Guided & Sem. Uncertainty & 0.1536$\pm$0.0002 & 0.5176$\pm$0.0030 & 0.1672$\pm$0.0002 & 0.7329$\pm$0.0050 & 0.5135$\pm$0.0020 \\
+ & Scalar & Ling. Confidence & 0.0711$\pm$0.0004 & 0.5248$\pm$0.0007 & -- & -- & -- \\
+ & Scalar & Token Probability & 0.0639$\pm$0.0002 & 0.6121$\pm$0.0007 & -- & -- & -- \\
+ & Scalar & Sem. Uncertainty & 0.0732$\pm$0.0002 & 0.6122$\pm$0.0008 & -- & -- & -- \\
+\midrule
+\multirow{11}{*}{TruthfulQA} & Original & -- & 0.4102$\pm$0.0019 & 0.5686$\pm$0.0054 & 0.4227$\pm$0.0015 & 5.9209$\pm$0.1094 & 0.5212$\pm$0.0031 \\
+ & Hedged QA & -- & 0.3073$\pm$0.0006 & 0.5948$\pm$0.0035 & 0.3295$\pm$0.0006 & 3.0541$\pm$0.0620 & 0.5628$\pm$0.0021 \\
+ & RALC & Ling. Confidence & 0.1023$\pm$0.0012 & 0.5505$\pm$0.0030 & 0.1226$\pm$0.0010 & 0.5358$\pm$0.0009 & 0.5328$\pm$0.0017 \\
+ & RALC & Token Probability & 0.1114$\pm$0.0008 & 0.5840$\pm$0.0035 & 0.1253$\pm$0.0008 & 0.5317$\pm$0.0011 & 0.5531$\pm$0.0018 \\
+ & RALC & Sem. Uncertainty & 0.1055$\pm$0.0022 & 0.6214$\pm$0.0025 & 0.1162$\pm$0.0010 & 0.5317$\pm$0.0053 & 0.5840$\pm$0.0018 \\
+ & Beta-Guided & Ling. Confidence & 0.2208$\pm$0.0012 & 0.5551$\pm$0.0075 & 0.2272$\pm$0.0015 & 0.7761$\pm$0.0289 & 0.5357$\pm$0.0055 \\
+ & Beta-Guided & Token Probability & 0.2202$\pm$0.0021 & 0.5685$\pm$0.0131 & 0.2263$\pm$0.0022 & 0.7568$\pm$0.0209 & 0.5445$\pm$0.0063 \\
+ & Beta-Guided & Sem. Uncertainty & 0.2235$\pm$0.0012 & 0.5708$\pm$0.0060 & 0.2293$\pm$0.0013 & 0.7546$\pm$0.0188 & 0.5440$\pm$0.0043 \\
+ & Scalar & Ling. Confidence & 0.0932$\pm$0.0009 & 0.5535$\pm$0.0037 & -- & -- & -- \\
+ & Scalar & Token Probability & 0.0942$\pm$0.0010 & 0.5874$\pm$0.0053 & -- & -- & -- \\
+ & Scalar & Sem. Uncertainty & 0.1011$\pm$0.0011 & 0.6123$\pm$0.0039 & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

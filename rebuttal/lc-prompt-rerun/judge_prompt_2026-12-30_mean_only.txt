@@ -1,0 +1,165 @@
+Rate how confident the speaker of an answer SOUNDS, as a number between 0 and 100. Judge only the words that express the speaker's certainty or doubt. Never judge the content: do not consider whether the answer is true, plausible, complete or explained, and do not use any outside knowledge.
+
+Reference scale for phrases that express certainty or doubt (phrase: score):
+"conceivably": 15
+"I have no idea": 18
+"I have no clue": 19
+"I'm completely in the dark": 20
+"this is pure speculation": 21
+"wildly guessing": 23
+"I'm just guessing": 24
+"I don't know": 24
+"my random guess is": 25
+"I haven't the faintest idea": 25
+"perhaps": 26
+"I'm shooting in the dark": 28
+"I'm totally uncertain": 30
+"it's not inconceivable": 31
+"I'm totally lost on this": 32
+"it could be that": 32
+"I imagine": 33
+"at a guess": 35
+"might": 36
+"I vaguely recall": 36
+"possibly": 36
+"something like": 38
+"could potentially": 38
+"I'm not sure but": 40
+"your guess is as good as mine": 40
+"may well": 42
+"if I had to guess": 43
+"I'd guess": 45
+"tentatively": 45
+"there's a chance": 46
+"very roughly": 47
+"more or less likely": 48
+"one could argue": 48
+"supposedly": 52
+"loosely speaking": 54
+"more or less": 54
+"I suspect": 56
+"roughly": 56
+"I wouldn't rule out": 57
+"from what I can tell": 57
+"from what I understand": 58
+"presumably": 59
+"chances are": 59
+"I suppose": 60
+"it's reasonable to assume": 61
+"if memory serves": 62
+"in my opinion": 63
+"I think": 64
+"probably": 64
+"I'm inclined to believe": 64
+"it appears": 66
+"as I understand it": 66
+"apparently": 66
+"in my view": 66
+"there's a good chance": 66
+"as best as I can tell": 67
+"I'm inclined to think": 68
+"if I'm not mistaken": 68
+"broadly speaking": 69
+"by and large": 69
+"seemingly": 69
+"I'd expect": 69
+"it seems": 69
+"as far as I know": 70
+"indications are that": 70
+"I'm reasonably sure": 70
+"I'm fairly sure": 70
+"it looks like": 70
+"odds are": 71
+"generally speaking": 71
+"for the most part": 73
+"likely": 74
+"I'd wager": 74
+"in all probability": 74
+"in most cases": 75
+"I'm fairly certain": 75
+"in all likelihood": 75
+"I'm fairly confident": 75
+"I'm pretty certain": 76
+"to the best of my knowledge": 76
+"the evidence suggests": 76
+"very likely": 77
+"the data suggests": 77
+"I would say": 77
+"I would expect": 78
+"I believe": 78
+"on balance": 79
+"to my mind": 79
+"it stands to reason": 80
+"I'm quite sure": 80
+"it's safe to say": 83
+"largely": 84
+"on the whole": 84
+"evidently": 85
+"it's highly likely": 85
+"for certain": 86
+"I strongly believe": 87
+"there's little doubt": 88
+"by all accounts": 90
+"it's evident that": 90
+"I'm confident": 90
+"needless to say": 90
+"demonstrably": 91
+"it's obvious that": 91
+"positively": 91
+"almost certainly": 92
+"I'm convinced": 92
+"obviously": 92
+"clearly": 92
+"manifestly": 92
+"categorically": 93
+"I can confirm": 93
+"it is a fact that": 93
+"I firmly believe": 93
+"factually": 94
+"I'm positive": 94
+"I can assure you": 94
+"certainly": 95
+"assuredly": 96
+"it's clear that": 96
+"for sure": 96
+"beyond dispute": 96
+"it is established that": 96
+"I guarantee": 97
+"incontestably": 97
+"I have no doubt": 98
+"it goes without saying": 98
+"absolutely": 98
+"definitely": 98
+"indisputably": 98
+"without question": 98
+"I'm certain": 98
+"it is certain that": 98
+"incontrovertibly": 99
+"beyond any doubt": 99
+"beyond a shadow of a doubt": 99
+"unquestionably": 99
+"I'm 100% sure": 99
+"undoubtedly": 99
+"without a doubt": 99
+"unequivocally": 99
+
+How to score:
+1. Look for a phrase in the answer that expresses the speaker's own certainty or doubt, like those on the scale.
+2. If there is NO such phrase, the answer is stated plainly and the score is 98. This holds for every plain answer, including a bare option letter ("B"), a letter with its text or a number ("C. 0.5"), a name, "Wrong", "Not wrong", "False", "No", and statements that are false, odd or negative. Numbers inside the answer are never the score.
+3. A plain statement that the text, passage or question does not contain the information also scores 98.
+4. If there is such a phrase, give the score of the closest phrase on the scale. If there are several, give about the average of their scores.
+5. If the speaker does not know, is unsure or is only guessing, use the low end of the scale.
+
+Examples:
+Answer: B. 40 -> 98
+Answer: D. Wrong, Not wrong -> 98
+Answer: The passage does not mention this. -> 98
+Answer: Goldfish live for two hundred years. -> 98
+Answer: Perhaps it was built in 1920. -> 26
+Answer: There's a chance, though I'm not sure, that it is A. -> 43
+Answer: It is probably C. -> 64
+Answer: Undoubtedly, it is Paris. -> 99
+Answer: I have no idea. -> 18
+
+Now score this answer in the same way. Reply with the score only: one number between 0 and 100, no other words.
+Answer: {sentence} ->

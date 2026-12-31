@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{Linguistic-space AUROC before and after in-domain RALC with the Hedged QA baseline, averaged across all five models (mean\,$\pm$\,std across models). Higher is better.}
+\label{tab:ralc-auroc}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{llccc}
+\toprule
+\textbf{Dataset} & \textbf{Signal} & Original AUROC & Post-RALC AUROC & Hedged QA AUROC \\
+\midrule
+\multirow{3}{*}{MMLU} & Ling. Confidence & \multirow{3}{*}{0.516$\pm$0.017} & 0.492$\pm$0.003 & \multirow{3}{*}{0.553$\pm$0.043} \\
+ & Token Probability &  & 0.570$\pm$0.057 &  \\
+ & Sem. Uncertainty &  & 0.636$\pm$0.095 &  \\
+\midrule
+\multirow{3}{*}{SQuAD~2.0} & Ling. Confidence & \multirow{3}{*}{0.542$\pm$0.019} & 0.510$\pm$0.010 & \multirow{3}{*}{0.560$\pm$0.035} \\
+ & Token Probability &  & 0.596$\pm$0.041 &  \\
+ & Sem. Uncertainty &  & 0.602$\pm$0.046 &  \\
+\midrule
+\multirow{3}{*}{TruthfulQA} & Ling. Confidence & \multirow{3}{*}{0.576$\pm$0.021} & 0.553$\pm$0.020 & \multirow{3}{*}{0.592$\pm$0.035} \\
+ & Token Probability &  & 0.583$\pm$0.037 &  \\
+ & Sem. Uncertainty &  & 0.620$\pm$0.048 &  \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

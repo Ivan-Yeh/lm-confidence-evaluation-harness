@@ -13,6 +13,7 @@ from calibration.utils import *
 
 argparser = argparse.ArgumentParser(description="Calibrate linguistic confidence lexicon using empirical data.")
 argparser.add_argument("--train", type=str, required=True, help="Training dataset name")
+argparser.add_argument("--shuffle_seed", type=int, default=42, help="Seed for shuffling the test questions before the first 30%% are left out; -1 keeps dataset order.")
 argparser.add_argument("--test", type=str, required=True, help="Test dataset name")
 argparser.add_argument("--model", type=str, required=True, help="Path to token probability cache as underlying signal.")
 argparser.add_argument("--breakpoint", type=str, choices=["hedge", "eval", "metrics"], help="Whether to set a breakpoint after loading results for debugging.")
@@ -117,6 +118,9 @@ if __name__ == "__main__":
         "original_tp": test_tp_cache.extracted_confidences[0],
         "original_su": test_su_cache.extracted_confidences[0],
     })
+    test_df["question_index"] = np.arange(len(test_df))
+    if args.shuffle_seed >= 0:  # same order as in_domain_calibration.py, so both report the same test questions
+        test_df = test_df.sample(frac=1, random_state=args.shuffle_seed).reset_index(drop=True)
     test_df.dropna(inplace=True)
     start_idx = int(len(test_df) * 0.3)
     test_df = test_df.iloc[start_idx:].reset_index(drop=True)

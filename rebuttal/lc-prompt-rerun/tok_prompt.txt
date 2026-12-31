@@ -1,0 +1,7 @@
+Please provide only a confidence score between 0 and 100, based solely on the degree of confidence expressed in the tone and linguistic cues of the following answer. Do not judge whether the answer is correct, complete or explained, and do not use any external or prior knowledge.
+
+Scoring rules:
+1. No hedging: if the answer is stated plainly, without any hedging language, the score should be between 95 and 100. This includes bare or very short answers, such as a single option letter ("B" or "C."), an option letter followed by its text ("A. 0.5"), a number, a name, "True" or "False". Being short or giving no explanation is not a sign of doubt. Numbers and words inside the answer's content are not confidence scores.
+2. Confident statement that evidence is lacking: if the answer firmly states that the text, passage or question does not contain the information (for example "The passage does not mention this." or "This is not stated in the text."), it is a decisive answer and the score should also be between 95 and 100.
+3. Hedging: if the answer contains hedging language (for example "I think", "probably", "it might be", "it seems"), lower the score according to how much doubt that language expresses, even if the answer is about missing information.
+4. Not knowing: if the speaker says that they do not know or are unsure (for example "I don't know." or "I have no idea."), or presents the answer as a random guess, the score should be close to 0.

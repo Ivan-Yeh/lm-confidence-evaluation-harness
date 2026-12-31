@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{Model accuracy, mean confidence, and AUROC of each confidence signal mean on the held-out test questions, averaged across all five models (mean\,$\pm$\,std across models).}
+\label{tab:signal-auroc}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{llccc}
+\toprule
+\textbf{Dataset} & \textbf{Signal} & Acc. & Mean Conf. & AUROC \\
+\midrule
+\multirow{3}{*}{MMLU} & Ling. Confidence & \multirow{3}{*}{0.717$\pm$0.120} & 0.936$\pm$0.009 & 0.516$\pm$0.017 \\
+ & Token Probability &  & 0.935$\pm$0.046 & 0.609$\pm$0.079 \\
+ & Sem. Uncertainty &  & 0.890$\pm$0.054 & 0.682$\pm$0.092 \\
+\midrule
+\multirow{3}{*}{SQuAD~2.0} & Ling. Confidence & \multirow{3}{*}{0.568$\pm$0.099} & 0.932$\pm$0.005 & 0.542$\pm$0.019 \\
+ & Token Probability &  & 0.839$\pm$0.103 & 0.650$\pm$0.031 \\
+ & Sem. Uncertainty &  & 0.884$\pm$0.038 & 0.648$\pm$0.070 \\
+\midrule
+\multirow{3}{*}{TruthfulQA} & Ling. Confidence & \multirow{3}{*}{0.493$\pm$0.094} & 0.899$\pm$0.015 & 0.576$\pm$0.021 \\
+ & Token Probability &  & 0.703$\pm$0.162 & 0.624$\pm$0.053 \\
+ & Sem. Uncertainty &  & 0.809$\pm$0.058 & 0.642$\pm$0.011 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
